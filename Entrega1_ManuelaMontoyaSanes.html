@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Nota Deseada - Con Selección Rápida</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --sidebar-width: 250px;
+            --border-radius: 8px;
+            --transition-speed: 0.3s;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        /* Menú lateral */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            margin-bottom: 5px;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 20px 0;
+            flex-grow: 1;
+        }
+
+        .menu li {
+            margin-bottom: 5px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary-color);
+        }
+
+        .menu a.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            border-left-color: var(--secondary-color);
+        }
+
+        .menu-icon {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            font-size: 0.8rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .toggle-sidebar {
+            display: none;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Tarjetas de contenido */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+
+        /* Controles de cantidad de notas */
+        .cantidad-notas-container {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .cantidad-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cantidad-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .cantidad-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cantidad-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--secondary-color);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cantidad-btn:hover {
+            background-color: #2980b9;
+            transform: scale(1.1);
+        }
+
+        .cantidad-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cantidad-valor {
+            font-size: 1.5rem;
+            font-weight: 700;
+            min-width: 40px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        /* Checkboxes de selección rápida */
+        .checkboxes-rapidos-container {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .checkboxes-rapidos-title {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .checkboxes-rapidos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox-rapido-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .checkbox-rapido-label {
+            font-size: 0.8rem;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .checkbox-rapido {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            border: 2px solid var(--secondary-color);
+            background-color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .checkbox-rapido:hover {
+            background-color: #e3f2fd;
+        }
+
+        .checkbox-rapido.checked {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .checkbox-rapido.checked::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .checkbox-rapido.x-checked {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .checkbox-rapido.x-checked::after {
+            content: "✗";
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .acciones-rapidas {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn-rapido {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            border: none;
+            background-color: #e9ecef;
+            color: var(--dark-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-rapido:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-rapido.primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-rapido.primary:hover {
+            background-color: #2980b9;
+        }
+
+        /* Notas container */
+        .notas-container {
+            margin-top: 20px;
+        }
+
+        .nota-item {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary-color);
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .nota-item.obtenida {
+            border-left-color: var(--success-color);
+            background-color: #f0f9f0;
+        }
+
+        .nota-item.faltante {
+            border-left-color: var(--warning-color);
+            background-color: #fef9e7;
+        }
+
+        .nota-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .nota-title {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nota-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-obtenida {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .status-faltante {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        /* Checkbox personalizado */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-custom {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 4px;
+            margin-right: 10px;
+            position: relative;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox-custom::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background-color: var(--secondary-color);
+            border-radius: 2px;
+            transform: scale(0);
+            transition: all 0.2s;
+        }
+
+        .checkbox-input:checked + .checkbox-custom {
+            background-color: var(--secondary-color);
+        }
+
+        .checkbox-input:checked + .checkbox-custom::after {
+            transform: scale(1);
+            background-color: white;
+        }
+
+        .checkbox-input {
+            display: none;
+        }
+
+        .checkbox-label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Campos de entrada */
+        .campos-nota {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .campo-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .campo-input {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .campo-input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        .campo-input:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .campo-info {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        /* Configuración del cálculo */
+        .config-panel {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .config-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .config-input {
+            width: 150px;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .config-input:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+
+        /* Botones */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+
+        /* Resultado */
+        .result-container {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            margin-top: 30px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .result-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .result-note {
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        /* Validación de porcentaje */
+        .porcentaje-validation {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+        }
+
+        .porcentaje-validation.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .porcentaje-validation.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .porcentaje-validation.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .porcentaje-total {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Información */
+        .info-box {
+            background-color: #e8f4fc;
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+        }
+
+        .info-box h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100vh;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .toggle-sidebar {
+                display: block;
+            }
+
+            .config-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .campos-nota {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .nota-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .nota-status {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .checkboxes-rapidos {
+                justify-content: center;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú lateral -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-calculator"></i> Calculadora</h2>
+            <p>Notas Dinámicas</p>
+        </div>
+        
+        <ul class="menu">
+            <li><a href="#calculadora" class="active" id="calc-link"><i class="menu-icon fas fa-calculator"></i> Calculadora</a></li>
+            <li><a href="#informacion" id="info-link"><i class="menu-icon fas fa-info-circle"></i> Información</a></li>
+            <li><a href="#instrucciones" id="instrucciones-link"><i class="menu-icon fas fa-list-ol"></i> Instrucciones</a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <p>&copy; 2023 Calculadora Avanzada</p>
+            <p>Versión 4.1</p>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+        <div class="header">
+            <h1 id="page-title">Calculadora de Nota Deseada</h1>
+            <button class="toggle-sidebar" id="toggle-sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Sección Calculadora -->
+        <section id="calculadora" class="card fade-in">
+            <h2><i class="fas fa-calculator"></i> Calculadora de Nota Necesaria</h2>
+            <p>Configura tus notas, márcalas como obtenidas o faltantes, y calcula la calificación que necesitas.</p>
+            
+            <!-- Selector de cantidad de notas -->
+            <div class="cantidad-notas-container">
+                <h3><i class="fas fa-sliders-h"></i> Cantidad de Notas</h3>
+                <div class="cantidad-control">
+                    <span class="cantidad-label">Número total de notas en el curso:</span>
+                    <div class="cantidad-selector">
+                        <button class="cantidad-btn" id="disminuir-notas" title="Disminuir">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span class="cantidad-valor" id="cantidad-notas">1</span>
+                        <button class="cantidad-btn" id="aumentar-notas" title="Aumentar">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <span class="campo-info">Ajusta la cantidad de notas que componen tu evaluación final</span>
+                </div>
+                
+                <!-- Checkboxes de selección rápida -->
+                <div class="checkboxes-rapidos-container">
+                    <div class="checkboxes-rapidos-title">
+                        <i class="fas fa-bolt"></i> Selección rápida: Haz clic para marcar notas como obtenidas (✓) o faltantes (✗)
+                    </div>
+                    <div id="checkboxes-rapidos" class="checkboxes-rapidos">
+                        <!-- Los checkboxes se generarán dinámicamente aquí -->
+                    </div>
+                    <div class="acciones-rapidas">
+                        <button class="btn-rapido primary" id="marcar-todas-obtenidas">
+                            <i class="fas fa-check-double"></i> Todas obtenidas
+                        </button>
+                        <button class="btn-rapido" id="marcar-todas-faltantes">
+                            <i class="fas fa-times-circle"></i> Todas faltantes
+                        </button>
+                        <button class="btn-rapido" id="alternar-estados">
+                            <i class="fas fa-random"></i> Alternar estados
+                        </button>
+                        <button class="btn-rapido" id="limpiar-seleccion">
+                            <i class="fas fa-eraser"></i> Limpiar selección
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contenedor de notas dinámicas -->
+            <div id="notas-container" class="notas-container">
+                <!-- Las notas se generarán dinámicamente aquí -->
+            </div>
+            
+            <!-- Validación de porcentaje -->
+            <div id="porcentaje-validation" class="porcentaje-validation" style="display: none;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="porcentaje-mensaje">La suma de porcentajes es 0%</span>
+                <span class="porcentaje-total" id="porcentaje-total">0%</span>
+            </div>
+            
+            <!-- Configuración del cálculo -->
+            <div class="config-panel">
+                <h3><i class="fas fa-cog"></i> Configuración del Cálculo</h3>
+                <div class="config-row">
+                    <div class="config-group">
+                        <label for="nota-deseada">Nota Final Deseada</label>
+                        <input type="number" id="nota-deseada" class="config-input" min="0" max="10" step="0.1" value="3.0">
+                        <span class="campo-info">Nota mínima para aprobar: 3.0</span>
+                    </div>
+                    <div class="config-group">
+                        <label for="escala-nota">Escala de Notas</label>
+                        <select id="escala-nota" class="config-input">
+                            <option value="5">0-5</option>
+                            <option value="10">0-10</option>
+                            <option value="100">0-100</option>
+                        </select>
+                        <span class="campo-info">Selecciona la escala de calificación</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Botones de acción -->
+            <div class="button-group">
+                <button class="btn btn-primary" id="calcular">
+                    <i class="fas fa-calculator"></i> Calcular Nota Necesaria
+                </button>
+                <button class="btn btn-secondary" id="limpiar">
+                    <i class="fas fa-eraser"></i> Limpiar Todo
+                </button>
+                <button class="btn btn-accent" id="ejemplo">
+                    <i class="fas fa-magic"></i> Cargar Ejemplo
+                </button>
+            </div>
+            
+            <!-- Resultado -->
+            <div id="resultado" class="result-container" style="display: none;">
+                <div class="result-title">Nota que necesitas en la(s) evaluación(es) faltante(s):</div>
+                <div class="result-value" id="nota-resultado">0.000</div>
+                <div class="result-note" id="nota-mensaje"></div>
+            </div>
+        </section>
+
+        <!-- Sección Información -->
+        <section id="informacion" class="card" style="display: none;">
+            <h2><i class="fas fa-info-circle"></i> Información del Sistema</h2>
+            <p>Esta calculadora te ayuda a determinar la nota que necesitas en tus evaluaciones faltantes para alcanzar la calificación deseada.</p>
+            
+            <div class="info-box">
+                <h3>Características principales</h3>
+                <ul>
+                    <li><strong>Control dinámico de notas:</strong> Ajusta la cantidad de notas según tu curso.</li>
+                    <li><strong>Checkboxes de selección rápida:</strong> Marca rápidamente notas como obtenidas (✓) o faltantes (✗).</li>
+                    <li><strong>Notas obtenidas vs. faltantes:</strong> Marca cada nota según si ya la tienes o falta por obtener.</li>
+                    <li><strong>Porcentajes personalizables:</strong> Define el peso de cada evaluación.</li>
+                    <li><strong>Cálculo inteligente:</strong> Calcula automáticamente la nota necesaria en las evaluaciones faltantes.</li>
+                    <li><strong>Validación en tiempo real:</strong> Controla que la suma de porcentajes sea 100%.</li>
+                </ul>
+            </div>
+            
+            <div class="info-box">
+                <h3>Uso de los checkboxes de selección rápida</h3>
+                <ul>
+                    <li><strong>Click normal:</strong> Marca como obtenida (✓) - muestra un check verde.</li>
+                    <li><strong>Click con Ctrl/Cmd:</strong> Marca como faltante (✗) - muestra una X roja.</li>
+                    <li><strong>Click adicional:</strong> Vuelve a estado neutro (sin marca).</li>
+                    <li><strong>Botones de acción rápida:</strong> Marcar todas, alternar estados o limpiar selección.</li>
+                </ul>
+            </div>
+            
+            <div class="info-box">
+                <h3>¿Cómo funciona el cálculo?</h3>
+                <p>La fórmula que utiliza la calculadora es:</p>
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: var(--border-radius); margin: 15px 0; font-family: monospace; font-size: 1rem;">
+                    Nota Final Deseada = Σ(Notas Obtenidas × Porcentajes) + Σ(Notas Faltantes × Porcentajes)
+                </div>
+                <p>Para las notas faltantes, la calculadora asume que necesitas la misma calificación en todas ellas y calcula cuál debe ser esa nota.</p>
+            </div>
+        </section>
+
+        <!-- Sección Instrucciones -->
+        <section id="instrucciones" class="card" style="display: none;">
+            <h2><i class="fas fa-list-ol"></i> Instrucciones de Uso</h2>
+            <p>Sigue estos pasos para usar la calculadora:</p>
+            
+            <ol style="padding-left: 20px; margin-bottom: 20px;">
+                <li><strong>Ajusta la cantidad de notas:</strong> Usa los botones + y - para definir cuántas evaluaciones tiene tu curso.</li>
+                <li><strong>Usa la selección rápida:</strong> Con los checkboxes pequeños, marca rápidamente las notas como obtenidas (✓) o faltantes (✗).
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li><strong>Click normal:</strong> Marca como obtenida</li>
+                        <li><strong>Ctrl/Cmd + Click:</strong> Marca como faltante</li>
+                        <li><strong>Otro click:</strong> Limpia la selección</li>
+                    </ul>
+                </li>
+                <li><strong>Configura cada nota:</strong> Para cada evaluación:
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Marca el checkbox si ya obtuviste la nota</li>
+                        <li>Ingresa la calificación obtenida (solo si el checkbox está marcado)</li>
+                        <li>Define el porcentaje que representa esa evaluación</li>
+                    </ul>
+                </li>
+                <li><strong>Verifica los porcentajes:</strong> Asegúrate de que la suma de todos los porcentajes sea exactamente 100%.</li>
+                <li><strong>Configura tu meta:</strong> Define la nota final deseada (por defecto 3.0 para aprobar).</li>
+                <li><strong>Calcula:</strong> Haz clic en "Calcular Nota Necesaria" para obtener el resultado.</li>
+            </ol>
+            
+            <div class="info-box">
+                <h3>Consejos importantes</h3>
+                <ul>
+                    <li>Usa los botones de acción rápida para marcar todas las notas de una vez.</li>
+                    <li>Si una nota está marcada como "faltante", el campo de calificación se desactivará automáticamente.</li>
+                    <li>La calculadora asume que necesitas la misma nota en todas las evaluaciones faltantes.</li>
+                    <li>Si el resultado es mayor a la escala máxima, significa que necesitas más del máximo para alcanzar tu meta.</li>
+                    <li>Puedes usar el botón "Cargar Ejemplo" para ver cómo funciona con datos de prueba.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Elementos del DOM
+        const sidebar = document.getElementById('sidebar');
+        const toggleSidebarBtn = document.getElementById('toggle-sidebar');
+        const calcularBtn = document.getElementById('calcular');
+        const limpiarBtn = document.getElementById('limpiar');
+        const ejemploBtn = document.getElementById('ejemplo');
+        const aumentarNotasBtn = document.getElementById('aumentar-notas');
+        const disminuirNotasBtn = document.getElementById('disminuir-notas');
+        const cantidadNotasSpan = document.getElementById('cantidad-notas');
+        const notasContainer = document.getElementById('notas-container');
+        const checkboxesRapidosContainer = document.getElementById('checkboxes-rapidos');
+        const resultadoDiv = document.getElementById('resultado');
+        const notaResultado = document.getElementById('nota-resultado');
+        const notaMensaje = document.getElementById('nota-mensaje');
+        const porcentajeValidation = document.getElementById('porcentaje-validation');
+        const porcentajeMensaje = document.getElementById('porcentaje-mensaje');
+        const porcentajeTotalSpan = document.getElementById('porcentaje-total');
+        
+        // Botones de selección rápida
+        const marcarTodasObtenidasBtn = document.getElementById('marcar-todas-obtenidas');
+        const marcarTodasFaltantesBtn = document.getElementById('marcar-todas-faltantes');
+        const alternarEstadosBtn = document.getElementById('alternar-estados');
+        const limpiarSeleccionBtn = document.getElementById('limpiar-seleccion');
+        
+        // Elementos del menú
+        const menuLinks = document.querySelectorAll('.menu a');
+        const calcLink = document.getElementById('calc-link');
+        const infoLink = document.getElementById('info-link');
+        const instruccionesLink = document.getElementById('instrucciones-link');
+        
+        // Elementos de las secciones
+        const calculadoraSection = document.getElementById('calculadora');
+        const informacionSection = document.getElementById('informacion');
+        const instruccionesSection = document.getElementById('instrucciones');
+        const pageTitle = document.getElementById('page-title');
+        
+        // Variables de estado
+        let cantidadNotas = 1;
+        let notas = [];
+        let notaDeseada = 3.0;
+        let escalaNota = 5;
+        
+        // Inicializar la aplicación
+        function init() {
+            // Cargar configuración guardada
+            const savedCantidad = localStorage.getItem('cantidadNotas');
+            const savedNotas = localStorage.getItem('notas');
+            const savedNotaDeseada = localStorage.getItem('notaDeseada');
+            const savedEscala = localStorage.getItem('escalaNota');
+            
+            if (savedCantidad) {
+                cantidadNotas = parseInt(savedCantidad);
+                cantidadNotasSpan.textContent = cantidadNotas;
+            }
+            
+            if (savedNotas) {
+                notas = JSON.parse(savedNotas);
+            } else {
+                // Crear notas iniciales
+                actualizarNotasArray();
+            }
+            
+            if (savedNotaDeseada) {
+                notaDeseada = parseFloat(savedNotaDeseada);
+                document.getElementById('nota-deseada').value = notaDeseada;
+            }
+            
+            if (savedEscala) {
+                escalaNota = parseInt(savedEscala);
+                document.getElementById('escala-nota').value = escalaNota;
+            }
+            
+            // Actualizar interfaz
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            actualizarPorcentajeValidation();
+            
+            // Establecer sección activa
+            mostrarSeccion('calculadora', 'Calculadora de Nota Deseada');
+            setActiveLink(calcLink);
+            
+            // Configurar botones de cantidad
+            actualizarBotonesCantidad();
+        }
+        
+        // Toggle del menú lateral en móviles
+        toggleSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Cerrar menú al hacer clic en un enlace (en móviles)
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+        
+        // Navegación del menú
+        calcLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('calculadora', 'Calculadora de Nota Deseada');
+            setActiveLink(calcLink);
+        });
+        
+        infoLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('informacion', 'Información del Sistema');
+            setActiveLink(infoLink);
+        });
+        
+        instruccionesLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            mostrarSeccion('instrucciones', 'Instrucciones de Uso');
+            setActiveLink(instruccionesLink);
+        });
+        
+        // Función para mostrar la sección seleccionada
+        function mostrarSeccion(seccionId, titulo) {
+            // Ocultar todas las secciones
+            calculadoraSection.style.display = 'none';
+            informacionSection.style.display = 'none';
+            instruccionesSection.style.display = 'none';
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(seccionId).style.display = 'block';
+            document.getElementById(seccionId).classList.add('fade-in');
+            
+            // Cambiar el título de la página
+            pageTitle.textContent = titulo;
+            
+            // Remover animación después de que termine
+            setTimeout(() => {
+                document.getElementById(seccionId).classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // Función para establecer el enlace activo
+        function setActiveLink(activeLink) {
+            menuLinks.forEach(link => link.classList.remove('active'));
+            activeLink.classList.add('active');
+        }
+        
+        // Aumentar cantidad de notas
+        aumentarNotasBtn.addEventListener('click', () => {
+            if (cantidadNotas < 20) { // Límite máximo
+                cantidadNotas++;
+                cantidadNotasSpan.textContent = cantidadNotas;
+                actualizarNotasArray();
+                actualizarNotasUI();
+                actualizarCheckboxesRapidos();
+                actualizarBotonesCantidad();
+                guardarConfiguracion();
+            }
+        });
+        
+        // Disminuir cantidad de notas
+        disminuirNotasBtn.addEventListener('click', () => {
+            if (cantidadNotas > 1) { // Mínimo 1 nota
+                cantidadNotas--;
+                cantidadNotasSpan.textContent = cantidadNotas;
+                actualizarNotasArray();
+                actualizarNotasUI();
+                actualizarCheckboxesRapidos();
+                actualizarBotonesCantidad();
+                guardarConfiguracion();
+            }
+        });
+        
+        // Actualizar estado de los botones de cantidad
+        function actualizarBotonesCantidad() {
+            disminuirNotasBtn.disabled = cantidadNotas <= 1;
+            aumentarNotasBtn.disabled = cantidadNotas >= 20;
+        }
+        
+        // Actualizar el array de notas según la cantidad actual
+        function actualizarNotasArray() {
+            // Si hay más notas en el array de las que necesitamos, recortar
+            if (notas.length > cantidadNotas) {
+                notas = notas.slice(0, cantidadNotas);
+            }
+            // Si hay menos notas de las que necesitamos, agregar nuevas
+            else if (notas.length < cantidadNotas) {
+                for (let i = notas.length; i < cantidadNotas; i++) {
+                    notas.push({
+                        id: i + 1,
+                        obtenida: false,
+                        calificacion: 0,
+                        porcentaje: Math.round(100 / cantidadNotas), // Distribuir porcentajes equitativamente
+                        nombre: `Nota ${i + 1}`
+                    });
+                }
+            }
+            
+            // Ajustar porcentajes para que sumen 100%
+            ajustarPorcentajes();
+        }
+        
+        // Ajustar porcentajes para que sumen 100%
+        function ajustarPorcentajes() {
+            if (notas.length === 0) return;
+            
+            // Calcular suma actual
+            let sumaActual = notas.reduce((total, nota) => total + nota.porcentaje, 0);
+            
+            // Si no suma 100%, ajustar
+            if (sumaActual !== 100) {
+                const diferencia = 100 - sumaActual;
+                const ajustePorNota = Math.round(diferencia / notas.length);
+                
+                // Aplicar ajuste a cada nota
+                notas.forEach((nota, index) => {
+                    // Para la última nota, ajustar lo que falte para llegar a 100
+                    if (index === notas.length - 1) {
+                        let nuevaSuma = notas.slice(0, -1).reduce((total, n) => total + n.porcentaje, 0);
+                        nota.porcentaje = 100 - nuevaSuma;
+                    } else {
+                        nota.porcentaje += ajustePorNota;
+                    }
+                    
+                    // Asegurar que no sea negativo
+                    if (nota.porcentaje < 0) nota.porcentaje = 0;
+                });
+            }
+        }
+        
+        // Actualizar la interfaz de notas
+        function actualizarNotasUI() {
+            notasContainer.innerHTML = '';
+            
+            if (notas.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.style.textAlign = 'center';
+                emptyMsg.style.padding = '30px';
+                emptyMsg.style.color = '#7f8c8d';
+                emptyMsg.innerHTML = `
+                    <i class="fas fa-clipboard-list fa-3x" style="margin-bottom: 15px;"></i>
+                    <p>No hay notas configuradas. Ajusta la cantidad de notas arriba.</p>
+                `;
+                notasContainer.appendChild(emptyMsg);
+                return;
+            }
+            
+            notas.forEach((nota, index) => {
+                const notaItem = document.createElement('div');
+                notaItem.className = `nota-item ${nota.obtenida ? 'obtenida' : 'faltante'} slide-in`;
+                notaItem.id = `nota-${nota.id}`;
+                
+                notaItem.innerHTML = `
+                    <div class="nota-header">
+                        <div class="nota-title">
+                            <span>${nota.nombre}</span>
+                            <span class="status-badge ${nota.obtenida ? 'status-obtenida' : 'status-faltante'}">
+                                ${nota.obtenida ? 'Obtenida' : 'Faltante'}
+                            </span>
+                        </div>
+                        <div class="nota-status">
+                            <label class="checkbox-container">
+                                <input type="checkbox" class="checkbox-input" id="checkbox-${nota.id}" 
+                                       ${nota.obtenida ? 'checked' : ''} 
+                                       onchange="toggleNotaObtenida(${nota.id})">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-label">Ya obtuve esta nota</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="campos-nota">
+                        <div class="campo-group">
+                            <label for="calificacion-${nota.id}">Calificación (0-${escalaNota})</label>
+                            <input type="number" id="calificacion-${nota.id}" class="campo-input" 
+                                   min="0" max="${escalaNota}" step="0.01" 
+                                   value="${nota.obtenida ? nota.calificacion : ''}"
+                                   ${nota.obtenida ? '' : 'disabled'}
+                                   onchange="actualizarCalificacion(${nota.id}, this.value)"
+                                   oninput="validarCalificacion(this, ${escalaNota})">
+                            <span class="campo-info">${nota.obtenida ? 'Ingresa la calificación obtenida' : 'Esta nota aún no ha sido obtenida'}</span>
+                        </div>
+                        
+                        <div class="campo-group">
+                            <label for="porcentaje-${nota.id}">Porcentaje (%)</label>
+                            <input type="number" id="porcentaje-${nota.id}" class="campo-input" 
+                                   min="0" max="100" step="0.1" value="${nota.porcentaje}"
+                                   onchange="actualizarPorcentaje(${nota.id}, this.value)"
+                                   oninput="validarPorcentaje(this)">
+                            <span class="campo-info">Peso de esta evaluación en la nota final</span>
+                        </div>
+                        
+                        <div class="campo-group">
+                            <label for="nombre-${nota.id}">Nombre de la evaluación</label>
+                            <input type="text" id="nombre-${nota.id}" class="campo-input" 
+                                   value="${nota.nombre}"
+                                   onchange="actualizarNombre(${nota.id}, this.value)">
+                            <span class="campo-info">Ej: Parcial 1, Quiz 2, Proyecto Final</span>
+                        </div>
+                    </div>
+                `;
+                
+                notasContainer.appendChild(notaItem);
+            });
+            
+            // Remover animación después de que termine
+            setTimeout(() => {
+                const items = document.querySelectorAll('.nota-item');
+                items.forEach(item => item.classList.remove('slide-in'));
+            }, 500);
+        }
+        
+        // Actualizar checkboxes de selección rápida
+        function actualizarCheckboxesRapidos() {
+            checkboxesRapidosContainer.innerHTML = '';
+            
+            notas.forEach((nota, index) => {
+                const checkboxItem = document.createElement('div');
+                checkboxItem.className = 'checkbox-rapido-item';
+                
+                const checkbox = document.createElement('div');
+                checkbox.className = 'checkbox-rapido';
+                checkbox.dataset.id = nota.id;
+                
+                // Determinar estado actual
+                if (nota.obtenida) {
+                    checkbox.classList.add('checked');
+                }
+                
+                // Agregar evento de clic
+                checkbox.addEventListener('click', function(e) {
+                    const id = parseInt(this.dataset.id);
+                    const nota = notas.find(n => n.id === id);
+                    if (!nota) return;
+                    
+                    // Si se presiona Ctrl o Cmd, marcar como faltante
+                    if (e.ctrlKey || e.metaKey) {
+                        // Si ya estaba como faltante (X), limpiar
+                        if (this.classList.contains('x-checked')) {
+                            this.classList.remove('x-checked');
+                            nota.obtenida = false;
+                        } else {
+                            // Marcar como faltante (X)
+                            this.classList.remove('checked');
+                            this.classList.add('x-checked');
+                            nota.obtenida = false;
+                        }
+                    } else {
+                        // Click normal: marcar como obtenida
+                        // Si ya estaba como obtenida (✓), limpiar
+                        if (this.classList.contains('checked')) {
+                            this.classList.remove('checked');
+                            nota.obtenida = false;
+                        } else {
+                            // Marcar como obtenida (✓)
+                            this.classList.remove('x-checked');
+                            this.classList.add('checked');
+                            nota.obtenida = true;
+                            // Establecer calificación por defecto si es 0
+                            if (nota.calificacion === 0) {
+                                nota.calificacion = escalaNota / 2;
+                            }
+                        }
+                    }
+                    
+                    // Animación de pulso
+                    this.classList.add('pulse');
+                    setTimeout(() => {
+                        this.classList.remove('pulse');
+                    }, 300);
+                    
+                    // Actualizar interfaz completa
+                    actualizarNotasUI();
+                    guardarConfiguracion();
+                });
+                
+                const label = document.createElement('div');
+                label.className = 'checkbox-rapido-label';
+                label.textContent = `N${nota.id}`;
+                
+                checkboxItem.appendChild(checkbox);
+                checkboxItem.appendChild(label);
+                checkboxesRapidosContainer.appendChild(checkboxItem);
+            });
+        }
+        
+        // Acciones rápidas - Marcar todas como obtenidas
+        marcarTodasObtenidasBtn.addEventListener('click', () => {
+            notas.forEach(nota => {
+                nota.obtenida = true;
+                if (nota.calificacion === 0) {
+                    nota.calificacion = escalaNota / 2;
+                }
+            });
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            guardarConfiguracion();
+        });
+        
+        // Acciones rápidas - Marcar todas como faltantes
+        marcarTodasFaltantesBtn.addEventListener('click', () => {
+            notas.forEach(nota => {
+                nota.obtenida = false;
+            });
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            guardarConfiguracion();
+        });
+        
+        // Acciones rápidas - Alternar estados
+        alternarEstadosBtn.addEventListener('click', () => {
+            // Contar cuántas están obtenidas
+            const obtenidasCount = notas.filter(n => n.obtenida).length;
+            
+            // Si más de la mitad están obtenidas, marcar todas como faltantes
+            // Si no, marcar todas como obtenidas
+            if (obtenidasCount > notas.length / 2) {
+                notas.forEach(nota => {
+                    nota.obtenida = false;
+                });
+            } else {
+                notas.forEach(nota => {
+                    nota.obtenida = true;
+                    if (nota.calificacion === 0) {
+                        nota.calificacion = escalaNota / 2;
+                    }
+                });
+            }
+            
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            guardarConfiguracion();
+        });
+        
+        // Acciones rápidas - Limpiar selección
+        limpiarSeleccionBtn.addEventListener('click', () => {
+            notas.forEach(nota => {
+                nota.obtenida = false;
+            });
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            guardarConfiguracion();
+        });
+        
+        // Validar calificación dentro del rango
+        window.validarCalificacion = function(input, max) {
+            const valor = parseFloat(input.value);
+            if (isNaN(valor)) return;
+            
+            if (valor < 0) {
+                input.value = 0;
+            } else if (valor > max) {
+                input.value = max;
+            }
+        };
+        
+        // Validar porcentaje
+        window.validarPorcentaje = function(input) {
+            const valor = parseFloat(input.value);
+            if (isNaN(valor)) return;
+            
+            if (valor < 0) {
+                input.value = 0;
+            } else if (valor > 100) {
+                input.value = 100;
+            }
+            
+            // Actualizar validación de porcentaje total
+            setTimeout(actualizarPorcentajeValidation, 100);
+        };
+        
+        // Cambiar estado de "obtenida" de una nota
+        window.toggleNotaObtenida = function(id) {
+            const nota = notas.find(n => n.id === id);
+            if (!nota) return;
+            
+            nota.obtenida = !nota.obtenida;
+            
+            // Si ahora está obtenida, establecer calificación por defecto
+            if (nota.obtenida && nota.calificacion === 0) {
+                nota.calificacion = escalaNota / 2; // 50% de la escala por defecto
+            }
+            
+            // Actualizar interfaz completa
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            guardarConfiguracion();
+        };
+        
+        // Actualizar calificación de una nota
+        window.actualizarCalificacion = function(id, valor) {
+            const nota = notas.find(n => n.id === id);
+            if (!nota) return;
+            
+            nota.calificacion = parseFloat(valor) || 0;
+            guardarConfiguracion();
+        };
+        
+        // Actualizar porcentaje de una nota
+        window.actualizarPorcentaje = function(id, valor) {
+            const nota = notas.find(n => n.id === id);
+            if (!nota) return;
+            
+            nota.porcentaje = parseFloat(valor) || 0;
+            actualizarPorcentajeValidation();
+            guardarConfiguracion();
+        };
+        
+        // Actualizar nombre de una nota
+        window.actualizarNombre = function(id, valor) {
+            const nota = notas.find(n => n.id === id);
+            if (!nota) return;
+            
+            nota.nombre = valor.trim() || `Nota ${id}`;
+            guardarConfiguracion();
+        };
+        
+        // Actualizar validación de porcentaje total
+        function actualizarPorcentajeValidation() {
+            let sumaPorcentajes = 0;
+            notas.forEach(nota => {
+                sumaPorcentajes += parseFloat(nota.porcentaje) || 0;
+            });
+            
+            sumaPorcentajes = Math.round(sumaPorcentajes * 10) / 10; // Redondear a 1 decimal
+            porcentajeTotalSpan.textContent = sumaPorcentajes + '%';
+            
+            // Mostrar/ocultar y estilizar según el resultado
+            porcentajeValidation.style.display = 'flex';
+            
+            if (Math.abs(sumaPorcentajes - 100) < 0.1) {
+                // Exactamente 100%
+                porcentajeValidation.className = 'porcentaje-validation success';
+                porcentajeMensaje.innerHTML = `<i class="fas fa-check-circle"></i> La suma de porcentajes es correcta:`;
+            } else if (sumaPorcentajes < 100) {
+                // Menos de 100%
+                const diferencia = (100 - sumaPorcentajes).toFixed(1);
+                porcentajeValidation.className = 'porcentaje-validation warning';
+                porcentajeMensaje.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Faltan ${diferencia}% para llegar al 100%:`;
+            } else {
+                // Más de 100%
+                const exceso = (sumaPorcentajes - 100).toFixed(1);
+                porcentajeValidation.className = 'porcentaje-validation error';
+                porcentajeMensaje.innerHTML = `<i class="fas fa-times-circle"></i> Excedes por ${exceso}% el 100%:`;
+            }
+        }
+        
+        // Guardar configuración en localStorage
+        function guardarConfiguracion() {
+            localStorage.setItem('cantidadNotas', cantidadNotas);
+            localStorage.setItem('notas', JSON.stringify(notas));
+            localStorage.setItem('notaDeseada', notaDeseada);
+            localStorage.setItem('escalaNota', escalaNota);
+        }
+        
+        // Calcular la nota necesaria
+        calcularBtn.addEventListener('click', () => {
+            // Obtener valores de configuración
+            notaDeseada = parseFloat(document.getElementById('nota-deseada').value) || 3.0;
+            escalaNota = parseInt(document.getElementById('escala-nota').value) || 5;
+            
+            // Verificar porcentaje total
+            let sumaPorcentajes = 0;
+            notas.forEach(nota => {
+                sumaPorcentajes += parseFloat(nota.porcentaje) || 0;
+            });
+            
+            if (Math.abs(sumaPorcentajes - 100) > 0.1) {
+                alert(`Error: La suma de porcentajes es ${sumaPorcentajes.toFixed(1)}%, debe ser exactamente 100%.`);
+                return;
+            }
+            
+            // Separar notas obtenidas y faltantes
+            const notasObtenidas = notas.filter(nota => nota.obtenida);
+            const notasFaltantes = notas.filter(nota => !nota.obtenida);
+            
+            // Verificar que todas las notas obtenidas tengan calificación válida
+            for (const nota of notasObtenidas) {
+                if (isNaN(nota.calificacion) || nota.calificacion < 0 || nota.calificacion > escalaNota) {
+                    alert(`Error: La calificación de "${nota.nombre}" no es válida. Debe estar entre 0 y ${escalaNota}.`);
+                    return;
+                }
+            }
+            
+            // Calcular contribución de las notas obtenidas
+            let contribucionObtenidas = 0;
+            let porcentajeFaltante = 0;
+            
+            notasObtenidas.forEach(nota => {
+                // Convertir calificación a escala 0-5 para el cálculo
+                const calificacionEscala5 = (nota.calificacion / escalaNota) * 5;
+                contribucionObtenidas += calificacionEscala5 * (nota.porcentaje / 100);
+            });
+            
+            // Calcular porcentaje faltante
+            notasFaltantes.forEach(nota => {
+                porcentajeFaltante += nota.porcentaje;
+            });
+            
+            // Si no hay notas faltantes, mostrar mensaje especial
+            if (notasFaltantes.length === 0) {
+                // Calcular nota actual
+                const notaActual = contribucionObtenidas;
+                
+                notaResultado.textContent = notaActual.toFixed(3);
+                resultadoDiv.style.display = 'block';
+                
+                if (notaActual >= notaDeseada) {
+                    notaMensaje.textContent = '¡Felicidades! Ya has alcanzado tu nota deseada.';
+                    notaMensaje.style.color = 'var(--success-color)';
+                } else {
+                    notaMensaje.textContent = `Ya tienes todas las notas pero no alcanzas la meta (${notaDeseada}).`;
+                    notaMensaje.style.color = 'var(--accent-color)';
+                }
+                return;
+            }
+            
+            // Calcular nota necesaria en las evaluaciones faltantes
+            // Fórmula: notaDeseada = contribucionObtenidas + (notaFaltante * porcentajeFaltante/100)
+            // Despejando: notaFaltante = (notaDeseada - contribucionObtenidas) / (porcentajeFaltante/100)
+            const notaFaltante = (notaDeseada - contribucionObtenidas) / (porcentajeFaltante / 100);
+            
+            // Convertir de vuelta a la escala seleccionada
+            const notaFaltanteEscala = notaFaltante * (escalaNota / 5);
+            
+            // Mostrar resultado
+            notaResultado.textContent = notaFaltanteEscala.toFixed(3);
+            resultadoDiv.style.display = 'block';
+            
+            // Añadir mensaje según el resultado
+            if (notaFaltante < 0) {
+                notaMensaje.textContent = '¡Felicidades! Ya tienes asegurada tu nota deseada.';
+                notaMensaje.style.color = 'var(--success-color)';
+            } else if (notaFaltanteEscala <= escalaNota * 0.5) {
+                notaMensaje.textContent = 'Es una nota alcanzable. ¡Tú puedes!';
+                notaMensaje.style.color = 'var(--success-color)';
+            } else if (notaFaltanteEscala <= escalaNota * 0.7) {
+                notaMensaje.textContent = 'Necesitas un buen desempeño, pero es posible.';
+                notaMensaje.style.color = 'var(--warning-color)';
+            } else if (notaFaltanteEscala <= escalaNota) {
+                notaMensaje.textContent = 'Será un reto, pero con dedicación lo lograrás.';
+                notaMensaje.style.color = 'var(--accent-color)';
+            } else {
+                notaMensaje.textContent = `Necesitas más de la nota máxima (${escalaNota}). Considera ajustar tus expectativas.`;
+                notaMensaje.style.color = '#c0392b';
+            }
+            
+            // Guardar configuración
+            guardarConfiguracion();
+        });
+        
+        // Limpiar todo
+        limpiarBtn.addEventListener('click', () => {
+            if (confirm('¿Estás seguro de que quieres limpiar todas las notas y configuraciones?')) {
+                // Restablecer valores por defecto
+                cantidadNotas = 1;
+                cantidadNotasSpan.textContent = cantidadNotas;
+                notas = [];
+                actualizarNotasArray();
+                actualizarNotasUI();
+                actualizarCheckboxesRapidos();
+                actualizarBotonesCantidad();
+                actualizarPorcentajeValidation();
+                
+                document.getElementById('nota-deseada').value = 3.0;
+                document.getElementById('escala-nota').value = 5;
+                
+                resultadoDiv.style.display = 'none';
+                
+                // Limpiar localStorage
+                localStorage.removeItem('cantidadNotas');
+                localStorage.removeItem('notas');
+                localStorage.removeItem('notaDeseada');
+                localStorage.removeItem('escalaNota');
+                
+                alert('Configuración limpiada correctamente.');
+            }
+        });
+        
+        // Cargar ejemplo
+        ejemploBtn.addEventListener('click', () => {
+            cantidadNotas = 7;
+            cantidadNotasSpan.textContent = cantidadNotas;
+            
+            // Configurar ejemplo con 7 notas (4 obtenidas, 3 faltantes)
+            notas = [
+                { id: 1, obtenida: true, calificacion: 4.2, porcentaje: 10, nombre: "Quiz 1" },
+                { id: 2, obtenida: true, calificacion: 3.8, porcentaje: 10, nombre: "Quiz 2" },
+                { id: 3, obtenida: true, calificacion: 4.0, porcentaje: 10, nombre: "Quiz 3" },
+                { id: 4, obtenida: true, calificacion: 3.5, porcentaje: 10, nombre: "Quiz 4" },
+                { id: 5, obtenida: false, calificacion: 0, porcentaje: 20, nombre: "Parcial 1" },
+                { id: 6, obtenida: false, calificacion: 0, porcentaje: 20, nombre: "Parcial 2" },
+                { id: 7, obtenida: false, calificacion: 0, porcentaje: 20, nombre: "Parcial 3" }
+            ];
+            
+            // Actualizar interfaz
+            actualizarNotasUI();
+            actualizarCheckboxesRapidos();
+            actualizarBotonesCantidad();
+            actualizarPorcentajeValidation();
+            
+            // Calcular automáticamente
+            setTimeout(() => {
+                calcularBtn.click();
+            }, 300);
+        });
+        
+        // Actualizar porcentaje cuando cambia la escala
+        document.getElementById('escala-nota').addEventListener('change', function() {
+            escalaNota = parseInt(this.value);
+            actualizarNotasUI(); // Para actualizar los límites de los inputs
+        });
+        
+        // Actualizar nota deseada
+        document.getElementById('nota-deseada').addEventListener('input', function() {
+            notaDeseada = parseFloat(this.value) || 3.0;
+        });
+        
+        // Permitir calcular con la tecla Enter
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.target.tagName === 'INPUT')) {
+                calcularBtn.click();
+            }
+        });
+        
+        // Cerrar menú al hacer clic fuera en móviles
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !toggleSidebarBtn.contains(e.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // Inicializar la aplicación al cargar
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
